@@ -1,0 +1,194 @@
+# ============================================================
+# PROBLEMA 2: APLICACION DE DESCUENTOS A PRODUCTOS
+# SISTEMA INTERACTIVO DE PEDIDOS PARA UN RESTAURANTE
+# FUNDAMENTOS DE PROGRAMACION - FASE 5
+# ============================================================
+
+# Matriz de productos:
+# [codigo, nombre, categoria, precio]
+
+matriz_productos = [
+    [1, "BATIDO DE PROTEINA", "SALUDABLE", 25000],
+    [2, "JUGO DE FRUTA", "BEBIDA", 35000],
+    [3, "SANDWICH DE ATÚN", "COMIDA", 8000],
+    [4, "ENSALADA", "SALUDABLE", 18000],
+    [5, "PASTA", "COMIDA", 30000],
+    [6, "CAFE", "BEBIDA", 6000]
+]
+
+# Parametros de la promocion
+categoria_objetivo = "SALUDABLE"
+porcentaje_descuento = 0.15
+
+
+# Funcion para calcular el precio con descuento
+def calcular_precio_final(producto):
+
+    precio_base = producto[3]
+
+    if producto[2] == categoria_objetivo:
+        descuento = precio_base * porcentaje_descuento
+        return precio_base - descuento
+
+    return precio_base
+
+
+# Funcion para mostrar el menu
+def mostrar_menu():
+
+    print("\n========== MENU DEL RESTAURANTE ==========")
+    print(f"{'CODIGO':<10}{'PRODUCTO':<18}{'CATEGORIA':<15}{'PRECIO':>12}")
+    print("-" * 58)
+
+    for producto in matriz_productos:
+        print(
+            f"{producto[0]:<10}"
+            f"{producto[1]:<18}"
+            f"{producto[2]:<15}"
+            f"${producto[3]:>10,}"
+        )
+
+    print("-" * 58)
+    print(f"PROMOCION: {int(porcentaje_descuento * 100)}% de descuento en productos")
+    print(f"de la categoria {categoria_objetivo}")
+
+
+# Funcion para buscar un producto por codigo
+def buscar_producto(codigo):
+
+    for producto in matriz_productos:
+        if producto[0] == codigo:
+            return producto
+
+    return None
+
+
+# Funcion para agregar productos al pedido
+def agregar_producto(pedido):
+
+    mostrar_menu()
+
+    try:
+        codigo = int(input("\nIngrese el codigo del producto: "))
+        producto = buscar_producto(codigo)
+
+        if producto is None:
+            print("Codigo no valido. Intente nuevamente.")
+            return
+
+        cantidad = int(input("Ingrese la cantidad: "))
+
+        if cantidad <= 0:
+            print("La cantidad debe ser mayor que cero.")
+            return
+
+        # Buscar si el producto ya esta en el pedido
+        encontrado = False
+
+        for elemento in pedido:
+            if elemento[0][0] == codigo:
+                elemento[1] += cantidad
+                encontrado = True
+                break
+
+        if not encontrado:
+            pedido.append([producto, cantidad])
+
+        print(f"\n{producto[1]} agregado al pedido.")
+        print("Cantidad:", cantidad)
+
+    except ValueError:
+        print("Error: debe ingresar valores numericos validos.")
+
+
+# Funcion para mostrar la factura
+def mostrar_factura(pedido):
+
+    if len(pedido) == 0:
+        print("\nNo hay productos en el pedido.")
+        return
+
+    subtotal = 0
+    total_descuentos = 0
+    total_pagar = 0
+
+    print("\n================ FACTURA =================")
+    print(f"{'PRODUCTO':<16}{'CANT.':>6}{'BASE':>13}{'DESCUENTO':>13}{'TOTAL':>13}")
+    print("-" * 65)
+
+    for elemento in pedido:
+
+        producto = elemento[0]
+        cantidad = elemento[1]
+
+        precio_base = producto[3]
+        precio_final = calcular_precio_final(producto)
+
+        valor_base = precio_base * cantidad
+        valor_final = precio_final * cantidad
+        descuento = valor_base - valor_final
+
+        subtotal += valor_base
+        total_descuentos += descuento
+        total_pagar += valor_final
+
+        print(
+            f"{producto[1]:<16}"
+            f"{cantidad:>6}"
+            f"${valor_base:>12,}"
+            f"${descuento:>12,.0f}"
+            f"${valor_final:>12,.0f}"
+        )
+
+    print("-" * 65)
+    print(f"Subtotal:          ${subtotal:,.0f}")
+    print(f"Descuentos:        ${total_descuentos:,.0f}")
+    print(f"TOTAL A PAGAR:     ${total_pagar:,.0f}")
+    print("===========================================")
+
+
+# Programa principal
+def main():
+
+    pedido = []
+
+    print("===========================================")
+    print("       BIENVENIDO AL RESTAURANTE")
+    print("===========================================")
+
+    while True:
+
+        print("\n============== MENU PRINCIPAL ==============")
+        print("1. Consultar productos")
+        print("2. Agregar producto al pedido")
+        print("3. Ver factura")
+        print("4. Finalizar pedido")
+        print("============================================")
+
+        opcion = input("Seleccione una opcion: ")
+
+        if opcion == "1":
+            mostrar_menu()
+
+        elif opcion == "2":
+            agregar_producto(pedido)
+
+        elif opcion == "3":
+            mostrar_factura(pedido)
+
+        elif opcion == "4":
+            if len(pedido) == 0:
+                print("\nNo puede finalizar un pedido vacio.")
+            else:
+                mostrar_factura(pedido)
+                print("\nSu pedido ha sido finalizado.")
+                print("Gracias por visitar nuestro restaurante.")
+                break
+
+        else:
+            print("\nOpcion no valida. Seleccione del 1 al 4.")
+
+
+# Ejecutar el programa
+if __name__ == "__main__":
+    main()
