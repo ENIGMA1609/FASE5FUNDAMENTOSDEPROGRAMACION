@@ -24,10 +24,11 @@ UMBRAL_INICIAL = 15000
 def calcular_precio_final(producto, categoria_objetivo, umbral):
     """Retorna el precio final: aplica 15% de descuento si el producto es de la
     categoria objetivo Y su precio base es MAYOR al umbral."""
-    categoria = producto[1]
+    categoria = producto[1].strip().lower()
     precio_base = producto[2]
 
-    if categoria == categoria_objetivo and precio_base > umbral:
+    # Se comparan en minusculas para que "Saludable" y "SALUDABLE" sean iguales
+    if categoria == categoria_objetivo.strip().lower() and precio_base > umbral:
         return precio_base - precio_base * PORCENTAJE_DESCUENTO
     return precio_base
 
@@ -67,24 +68,48 @@ def leer_umbral():
             print("Error: ingrese un valor numerico valido.")
 
 
+def leer_categoria(matriz):
+    """Pide una categoria y valida que exista en el menu."""
+    categorias = []
+    for producto in matriz:
+        if producto[1] not in categorias:
+            categorias.append(producto[1])
+
+    while True:
+        print("Categorias disponibles:", ", ".join(categorias))
+        texto = input("Ingrese la categoria objetivo: ").strip().lower()
+        for categoria in categorias:
+            if categoria.lower() == texto:
+                return categoria
+        print("Error: la categoria no existe en el menu.")
+
+
 def main():
     print("=" * 68)
     print("            RESTAURANTE - PROMOCION DEL MENU")
     print("=" * 68)
 
+    categoria = CATEGORIA_OBJETIVO
     umbral = UMBRAL_INICIAL
-    mostrar_reporte(menu, CATEGORIA_OBJETIVO, umbral)
+    mostrar_reporte(menu, categoria, umbral)
 
     while True:
-        respuesta = input("\nDesea probar otro umbral? (s/n): ").strip().lower()
-        if respuesta == "s":
+        print("\n1. Cambiar umbral de precio")
+        print("2. Cambiar categoria objetivo")
+        print("3. Salir")
+        opcion = input("Seleccione una opcion: ").strip()
+
+        if opcion == "1":
             umbral = leer_umbral()
-            mostrar_reporte(menu, CATEGORIA_OBJETIVO, umbral)
-        elif respuesta == "n":
+            mostrar_reporte(menu, categoria, umbral)
+        elif opcion == "2":
+            categoria = leer_categoria(menu)
+            mostrar_reporte(menu, categoria, umbral)
+        elif opcion == "3":
             print("\nGracias por usar el sistema.")
             break
         else:
-            print("Opcion no valida. Escriba s o n.")
+            print("Opcion no valida. Seleccione 1, 2 o 3.")
 
 
 if __name__ == "__main__":
